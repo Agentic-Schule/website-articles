@@ -49,8 +49,8 @@ Claude Code has a command called `/limit-reset`. It is barely documented: it is 
 
 A look into the code of Claude Code shows two variants behind `/limit-reset`, each unlocked by a feature flag on the server:
 
-- **A weekly reset of the 5-hour limit.** The notice in the program reads "reset your session limit now · uses weekly limit · 1/week", and the success message ends with "your weekly limit still applies". So the weekly limit stays untouched. On my setup, though, the 5-hour limit is rarely the problem. The killer is the weekly limit.
-- **An allowance of resets with an expiry date.** It refills the limits ("{resets} left · use by {date}"). Who gets it and what magic goes into the calculation, as always, only Anthropic knows.
+- **A weekly reset of the 5-hour limit.** The notice in the program reads `/limit-reset to reset your 5-hour limit now · uses weekly limit · 1/week`, and the success message ends with "your weekly limit still applies". So the weekly limit stays untouched. On my setup, though, the 5-hour limit is rarely the problem. The killer is the weekly limit.
+- **An allowance of resets with an expiry date.** It refills the limits (`{resets} left · use by {date}`). Who gets it and what magic goes into the calculation, as always, only Anthropic knows.
 
 Whether you may use a reset is also decided by the server. The code contains rejection reasons, among them `tier`, `tenure` (account age), `other_experiment` and `not_at_wall`, meaning "not at the limit yet". None of this is shown. In each of these cases the message reads "A session-limit reset isn't available right now." On my setup, the first Max subscription accepted the command and the second one did not, without any reason given. Not very transparent. Most likely it was the account age, meaning `tenure`. Reports about resets refused without a reason are piling up: at least four open issues since early September ([#93148](https://github.com/anthropics/claude-code/issues/93148), [#95810](https://github.com/anthropics/claude-code/issues/95810), [#97348](https://github.com/anthropics/claude-code/issues/97348), [#97581](https://github.com/anthropics/claude-code/issues/97581)), none with an answer from Anthropic. Users suspect an A/B test: "I think it's something they're A/B testing" ([#93148](https://github.com/anthropics/claude-code/issues/93148)).
 
@@ -179,6 +179,60 @@ With `--once` the command runs exactly one pass and exits. The tool stores the m
 
 In daily use the result is unspectacular, and that is how it should be. At some point account 1 reaches the threshold, the service switches to the practically untouched account 2, and I keep working. I don't notice a thing. Damn good stuff! :D
 
+One service is still missing, though, and it matters more than the auto switch.
+
+## Keeping the Pin Proxy Alive
+
+With the pin, every session depends on a local service. At startup, Claude Code takes the proxy address from `~/.claude.json` and fixes it in its own process. If the proxy disappears, every model call fails in **all** running sessions:
+
+> **❌ Error message:** `Connection refused — a firewall or proxy may be blocking it (ECONNREFUSED) · Retrying in 4s · attempt 4/10`
+
+Network and API are perfectly fine at that point. A freshly started session even works, because a dying proxy first removes itself from `~/.claude.json`. The running sessions, however, keep pointing at the dead port until the proxy is back. The cause is in the proxy's log at `~/.claude-swap-backup/pin-proxy/daemon.log`.
+
+The proxy takes care of a lot by itself. It consists of three processes and hands over to a successor without a gap during an update. It is not a `launchd` service, though. If its processes end, for example through a `SIGTERM`, nobody restarts it. On my machine, a small watchdog takes care of that, again as a LaunchDaemon, this time every 30 seconds:
+
+```bash
+#!/bin/bash
+# cswap-pin-watch.sh: brings the pin proxy back when it stops answering
+export HOME=/Users/YOUR-NAME
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"
+PORT=62860   # your fixed pin port, see below
+
+alive() { curl -s -m 5 "http://127.0.0.1:$PORT/health" | grep -q '"pin_proxy": true'; }
+
+alive && exit 0
+sleep 15; alive && exit 0   # a handover to the successor takes up to ~30 s
+sleep 15; alive && exit 0
+plutil -extract remoteControl.pinnedEmail raw -o - \
+  "$HOME/.claude-swap-backup/settings.json" >/dev/null 2>&1 || exit 0   # no pin set
+cswap pin --heal            # proxy gone: restart it
+```
+
+```xml
+<key>Label</key>
+<string>cswap-pin-watch</string>
+<key>ProgramArguments</key>
+<array>
+  <string>/Users/YOUR-NAME/bin/cswap-pin-watch.sh</string>
+</array>
+<key>UserName</key>
+<string>YOUR-NAME</string>
+<key>StartInterval</key>
+<integer>30</integer>
+<key>ProcessType</key>
+<string>Standard</string>
+```
+
+The watchdog queries the proxy's `/health` endpoint. An open port alone is not enough, because a hung proxy accepts connections and still never answers. Only when three requests fail over half a minute does the proxy count as down, and only then does `cswap pin --heal` run. The watchdog reads the pin straight from the file where `cswap` stores it. `ProcessType` is set to `Standard` because, according to `man launchd.plist`, `launchd` otherwise throttles the job ("throttling its CPU usage and I/O bandwidth"). On my machine the watchdog also sends an email whenever it steps in.
+
+There are three traps:
+
+- **`cswap pin --state` does not detect the outage.** Once the proxy has ended, its entry in `~/.claude.json` is gone, and `--state` reports "OK".
+- **`cswap pin --get_port` is no sign of life.** It reads the port from the proxy's record (`proxy.json`) and only then opens a connection. During a regular handover to the successor, this record is briefly missing. `--get_port` then reports an outage even though the proxy is about to carry on.
+- **Only call `cswap pin --heal` after a confirmed outage.** With an intact record it answers "Nothing to heal". But if the record is missing while the proxy is still working, `--heal` starts a second process. That process releases the reserve for gapless handovers and then fails on the occupied port. A proxy without a record ends itself after a few minutes anyway, and the watchdog then restarts it. Until then, best leave everything alone, above all `cswap pin --clear`. A subsequent `cswap pin 1` fails on the still occupied port and resets the pin to "no pin". Without a pin, the watchdog no longer heals.
+
+Also fix the port, namely to the one your sessions use right now: `cswap pin --set_port "$(cswap pin --get_port)"`. The value applies from the proxy's next start. A restarted proxy then always lands where the running sessions point.
+
 ## False Alarm: The Agents Suspect an Attack
 
 My agents were in the middle of a `/deep-research` when they raised the **alarm**. They considered the fetched content tampered with and cited the proxy environment variables and the foreign CA as evidence of an attack.
@@ -221,6 +275,7 @@ But for all the joy about the seamless switch: there are a few things you should
 - **There is no explicit approval.** The rule for third-party developers is broadly worded: "developers may not collect, store, or intermediate Claude.ai credentials or session tokens" ([Claude Code docs, "Legal and compliance"](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)). Taken literally, it would hit any tool that stores a token. My reading is that it targets products routing other users through their subscriptions. Anthropic reserves the right to enforce measures "without prior notice".
 - **More accounts don't mean unlimited.** Once all accounts are at the threshold, `cswap auto` finds no target and reports it with exit code 3 ("no viable target / all exhausted"), according to `cswap auto --help`. And every additional subscription costs its full price.
 - **The pin depends on an open pull request.** Until PR #210 is merged, `cswap pin` only runs from your own fork. But I like forking anyway.
+- **The pin proxy is a single point of failure.** If it is not running, all sessions stop. The watchdog shortens an outage to about a minute: up to 30 seconds until the next run, half a minute of confirmation, then the restart.
 - **Your own forks need maintenance.** With every upstream update: read the diff, reinstall. Or ignore it, because after all: never change a running system.
 - **The proxy sees the Anthropic traffic in plain text.** That is true of every TLS-inspection proxy, including the ones in corporate networks. As far as I can tell, neither tool contains malicious code. But better not trust me on that; do your own checks, ideally with Claude. :-)
 

@@ -10,7 +10,7 @@ Der Skill `/social-post` (siehe `.claude/skills/social-post/SKILL.md`) führt du
 
 - **30 Artikel über AI für Entwickler, auf Deutsch.** Jeder Tag ist ein kleiner Tipp mit einem ausführlichen, fachlich fundierten Artikel dahinter. Alles, was gezeigt wird, hat Johannes selbst ausprobiert.
 - **Qualität vor Takt.** Ein neuer Tag erscheint etwa jeden Tag oder jeden zweiten Tag. Dauert ein Artikel länger, kommt der nächste Tag eben später. Lücken im Kalender sind ausdrücklich erlaubt.
-- **„Tag N" zählt die veröffentlichten Folgen**, nicht die Kalendertage. Die Nummer springt bei einer Lücke nicht. Welcher Artikel welcher Tag ist, entscheidet Johannes beim Posten.
+- **„Tag N" zählt die Artikel**, nicht die Videos und nicht die Kalendertage. Ein weiteres Video zum selben Artikel und eine Fortsetzung desselben Themas tragen dieselbe Nummer (Tag 2: Mac-mini-Artikel mit mehreren Videos plus Teil 2 „Mac mini Hardening“). Die Nummer springt bei einer Lücke nicht. Welcher Artikel welcher Tag ist, entscheidet Johannes beim Posten. Stand: Tag 1 bösartige AI-Skills, Tag 2 Mac mini (Teil 1 und Teil 2 Hardening), Tag 3 git worktrees.
 - **Artikel mit Datum in der Zukunft sind gewollt.** Die Website zeigt sie sofort an, damit Suchmaschinen sie schon vor ihrem Tag indexieren können. Das `published:`-Datum steuert nur Anzeige und Sortierung. Kein Hinweis darauf nötig.
 - **Die Artikel erscheinen weiterhin zweisprachig** (`-DE` und `-EN`). Die Posts verlinken immer die deutsche Fassung.
 
@@ -43,6 +43,7 @@ Der Skill `/social-post` (siehe `.claude/skills/social-post/SKILL.md`) führt du
 | LinkedIn | DE | zwei Sätze + Screenshot | reine URL im Post | Knobelfrage, kein Keyword |
 | X | DE | zwei Sätze + derselbe Screenshot, höchstens 280 Zeichen | im Post | Knobelfrage, kein Keyword |
 | Bluesky | DE | Text wie auf X + derselbe Screenshot, höchstens 300 Zeichen inklusive voller URL | im Post | wie auf X |
+| Threads | DE | Text wie auf X, etwas ausführlicher, höchstens 500 Zeichen, genau ein Themen-Tag am Ende (beim Tippen aus der Vorschlagsliste anklicken, sonst bleibt es reiner Text) | im Post, anklickbar | wie auf X |
 | TikTok | DE | vertikales Video | `agentic.schule` im Video und in der Caption | „Den ganzen Artikel findest du auf meiner Website: agentic.schule" |
 | Instagram Reels | DE | dasselbe Video | `agentic.schule` im Video und in der Caption | derselbe Satz |
 | YouTube Shorts | DE | dasselbe Video | in der Beschreibung, nicht klickbar | derselbe Satz |
@@ -101,15 +102,28 @@ Jedes Video zeigt etwas. Das Bild ist durchgehend geteilt:
 
 Warum Split-Screen: Die Knobelaufgabe steht ab Sekunde 0 im Bild, der Zuschauer rät mit, während die Frage gestellt wird. Und er sieht immer, worüber gesprochen wird. Daten, dass Split-Screen besser läuft als Vollbild mit Schnitten, gibt es nicht; für die Knobelaufgabe ist es die natürliche Form.
 
+### Variante: Wechsel zwischen Vollbild und Split-Screen
+
+Für Setup-Videos (eigenes Setup Schritt für Schritt, Vorbild sind die Hit-Reels von @josephbchandler) wechseln zwei Szenenarten mit harten Schnitten: Johannes im Vollbild und Split-Screen mit einem Bild oben. Der Wechsel selbst sorgt für den Schnitt-Rhythmus alle paar Sekunden.
+
+- **Vollbild-Szenen:** Johannes füllt das ganze Bild, Kopf im oberen Drittel. Die Kamera liegt dafür hochkant (siehe „Aufnahme").
+- **Bildszenen als Split-Screen:** oben das Bild, unten das Sprechervideo über die volle Breite, harte Kante bei y 960, keine Karte, kein Rahmen, keine abgerundeten Ecken.
+- **Rein- und Rauszoomen an Satzgrenzen** (engl. *Punch-in*): Innerhalb einer Sprecher-Einstellung an jedem Satzende ein harter Schnitt, der Ausschnitt wechselt zwischen 100 % und 110 %. So ändert sich das Bild alle paar Sekunden, und die Aufmerksamkeit bleibt. Kein animierter Zoom. Gilt auch im normalen Split-Screen für die untere Hälfte.
+- **Kein Freistellen.** Vor der schwarzen Kellerwand stellt Descript Johannes nicht sauber frei (helle Kleidung und Haare werden durchsichtig, dunkle Flecken bleiben). Split-Screen sieht deutlich sauberer aus.
+- **Untertitel im ganzen Video an der Trennlinie bei y 960,** in beiden Szenenarten, damit sie in den Split-Szenen nicht auf dem Gesicht liegen.
+- Eigene Aufnahmen (etwa der mini im Keller, das Handy mit der Claude-App) laufen im Vollbild ohne Sprecher.
+
+Beispiel mit Skript, Drehliste und Underlord-Anweisungen: das Mac-mini-Setup-Video, Bilder unter `docs/video-bilder/mini-setup/`.
+
 ### Aufnahme
 
-- **Johannes wird im Querformat gedreht** und im Schnitt zugeschnitten: links und rechts weg, oben und unten bleibt. Mittig bleiben, keine Gesten zur Seite. Für die untere Hälfte (1080×960, fast quadratisch) reicht eine 1080p-Aufnahme. Ein Vollbild im Hochformat (1080×1920) bräuchte 4K, denn aus 16:9 bleibt dafür nur knapp ein Drittel der Breite.
+- **Johannes nimmt direkt in Descript auf,** die Sony liegt hochkant auf dem Stativ und hängt per Elgato Cam Link 4K am Rechner. HDMI überträgt immer quer: Die Aufnahme kommt als 3840×2160 an, Johannes liegt darin auf der Seite. Um 90° im Uhrzeigersinn gedreht wird daraus 2160×3840, ein volles Hochkant-Bild in doppelter Zielauflösung. Die Drehung steht als erster Schritt in der Layout-Vorlage ([`docs/descript-instructions.md`](descript-instructions.md)). Mittig bleiben, keine Gesten zur Seite.
 - **Die Bildschirmaufnahme läuft die ganzen 25 Sekunden.** Das Browserfenster vorher schmal und hoch ziehen (etwa über die Handy-Ansicht der Entwicklertools), damit lange Zeilen umbrechen und die Schrift groß bleibt. Zeilennummern im Bild müssen zum Skript passen.
 - **Etwa 25 Sekunden.**
 
 ### Schnitt in Descript
 
-Jedes Video läuft in Descript in zwei Schritten: erst der Schnitt (nur wörtlich genannte Stellen löschen), dann Hochformat, Bilder, Untertitel und Audio. Die Sitzung schreibt für beide Schritte die Anweisungen an Underlord. Vorlagen und Untertitel-Stil (Manrope, 70 pt, einzeilig) stehen in [`docs/descript-instructions.md`](descript-instructions.md).
+Jedes Video läuft in Descript in zwei Schritten: erst der Schnitt (nur wörtlich genannte Stellen löschen), dann Hochformat, Bilder, Untertitel und Audio. Die Sitzung schreibt für beide Schritte die Anweisungen an Underlord. Vorlagen und Untertitel-Stil (Manrope, 140 pt im 4K-Export, einzeilig) stehen in [`docs/descript-instructions.md`](descript-instructions.md).
 
 ### Bilder für die obere Hälfte
 
@@ -119,14 +133,15 @@ Für jede Szene baut die Sitzung ein eigenes Bild im agentic.schule-Look statt e
 - **Oben 200 px frei.** In der Feed- und Profilansicht von Instagram liegen Name und „Original-Audio" über den obersten rund 170 px des Videos, im Vollbild die Leiste „Reels". In diesem Streifen darf kein Text stehen; Farben und Verläufe sind erlaubt. Die Vorlagen erreichen das mit einem Wrapper `.stage { transform: translateY(200px) scale(.8); transform-origin: 50% 0 }` um den gesamten Inhalt.
 - **Unten Luft lassen.** Der Inhalt endet spätestens bei etwa 900 px, darunter beginnen an der Trennlinie die Untertitel.
 - **Der Hook als eigenes Bild:** nur Text, groß und plakativ, etwa „Deine AI-Agenten gehören NICHT in die Cloud." Er läuft, solange der Hook gesprochen wird.
+- **Weniger ist mehr, großer Font.** Pro Bild eine Aussage in höchstens fünf Wörtern, in Versalien, fett (`font-weight: 900`), 110 bis 170 px im 1080er-Raster, zweite Zeile im Verlauf („STROM WEG? / LÄUFT WEITER."). Dazu genau ein Bildelement: ein leuchtendes Linien-Icon im Verlauf (leere Batterie, Blitz) oder ein kleines Schaubild aus Gerät, leuchtendem Kabel und Gerät (USV → mini, Tastatur → Internet → mini). Keine Unterzeilen, keine Aufzählungen. Ein Terminal-Kasten nur, wenn der Befehl selbst die Aussage ist. Referenz: `docs/video-bilder/tag2-hardening/`.
 - **Kein Emoji, keine Firmenlogos.** Icons als schlichte Linien-SVG.
 - **Material echt halten:** Befehle, Pfade und Dateinamen so, wie sie wirklich aussehen (etwa `ls ~/.claude/projects/-projektverzeichnis/` mit `.jsonl`-Dateien und `memory/`). Persönliche Pfade durch einen sprechenden Platzhalter ersetzen, Kundenprojekte nie zeigen.
-- **Vollbild-Variante:** Für Videos, in denen Johannes freigestellt vor dem Bild steht, rendert `--full` das Bild in 1080×1920. Der Inhalt sitzt dann zwischen y 230 und 950, darunter steht der Sprecher. Gemeinsames Stylesheet und Beispiel: `docs/video-bilder/mini-setup/`.
+- **Bilder in 1080×1920:** `--full` rendert das Bild hochkant, der Inhalt sitzt zwischen y 230 und 950. Im Split-Screen verdeckt das Sprechervideo die untere Hälfte; ohne Sprecher füllt das Bild den ganzen Rahmen. Gemeinsames Stylesheet und Beispiel: `docs/video-bilder/mini-setup/`.
 - **Ablage:** Quellen unter `docs/video-bilder/tag<N>/` mit gemeinsamem `docs/video-bilder/base.css`, fertige Bilder als `~/Shots/tag<N>-video-<nr>-<name>.jpg`. Jedes Bild vor der Abgabe ansehen: kein ungewollter Zeilenumbruch, nichts überlappt.
 
 ### Format
 
-- **Vertikal 9:16, bildfüllend, 1080×1920.** Keine Ränder, keine Balken, kein Rahmen. Instagram zeigt Reels mit Rändern seltener, und TikTok nennt Balken ausdrücklich als Problem.
+- **Vertikal 9:16, bildfüllend, Export in 4K hochkant (2160×3840).** Die gedrehte Aufnahme und die gerenderten Bilder haben genau diese Größe. Positionsangaben in diesem Playbook (etwa „y 960", „oben 200 px") beziehen sich auf das halbe Raster 1080×1920; in den Underlord-Anweisungen stehen sie verdoppelt. Keine Ränder, keine Balken, kein Rahmen. Instagram zeigt Reels mit Rändern seltener, und TikTok nennt Balken ausdrücklich als Problem.
 - **Kein Logo, kein Wasserzeichen, kein „Tag N" im Bild.** Instagram zeigt Reels mit Logos oder Wasserzeichen seltener. Das Branding kommt über das Profil.
 - **Wenig Text im Bild:** der Hook und die Untertitel. Instagram zeigt Reels seltener, deren Bild überwiegend mit Text bedeckt ist.
 - **Ränder frei halten.** Oben, unten und rechts liegt die Oberfläche der Plattformen (Fortschrittsbalken, Caption, Nutzername, Buttons).
@@ -138,6 +153,26 @@ Für jede Szene baut die Sitzung ein eigenes Bild im agentic.schule-Look statt e
 - Alle drei Plattformen erzeugen zwar automatische Untertitel per Spracherkennung (Instagram, TikTok, YouTube Shorts; Deutsch wird überall unterstützt). Deren Anzeige, Stil und Position bestimmt aber die jeweilige Plattform bzw. der Zuschauer. Eingebrannte Untertitel sehen überall gleich aus und stehen dort, wo sie hingehören.
 - **Doppelte Untertitel vermeiden:** vor dem Posten in der Vorschau prüfen. Auf TikTok lassen sich die automatischen Untertitel bearbeiten oder entfernen.
 
+### Hook-Formeln
+
+Der Hook steht in der ersten Sekunde, gesprochen und als Bild, höchstens etwa zwölf gesprochene Wörter. Die Formeln stammen aus Vorlagen-Sammlungen für Kurzvideos (etwa [Opus Clip, Mai 2026](https://www.opus.pro/research/best-video-hooks-instagram)); deren Erfolgszahlen sind nicht überprüfbar, übernommen werden nur die Muster. Jede Formel ist auf Johannes' Ton zugeschnitten: souverän, keine Pannen-Erzählung, kein Hype-Vokabular („Das hat mich geschockt", „unfair", „Game Changer").
+
+| Formel | Muster | Beispiel |
+| --- | --- | --- |
+| Altes Werkzeug, neuer Zweck | „Dieses X gibt es seit <Jahr>. Unverzichtbar erst mit AI-Agenten." | „Dieses Git-Feature gibt es seit 2015. Unverzichtbar wurde es erst mit AI-Agenten." |
+| Ich-Setup mit „weil" | „Ich habe meinen AI-Agenten X gegeben, weil …" | „Ich habe meinen AI-Agenten einen eigenen Mac mini gegeben, weil ich meinen Laptop zuklappen will." |
+| Die meisten / ich | „Die meisten machen X. Ich mache Y." | „Die meisten lassen ihre Agenten im selben Ordner arbeiten. Ich gebe jedem seinen eigenen." |
+| Hyperkonkrete Situation | „Wenn <sehr konkrete Situation>, dann …" | „Wenn zwei AI-Agenten im selben Repo arbeiten, überschreiben sie sich gegenseitig die Dateien." |
+| Knobelaufgabe | „Findest du X in diesem Y?" | „Findest du den Angriff in diesem AI-Skill?" |
+| Warnung | „Bevor du X machst, kenn Y." | „Bevor du den zweiten Agenten startest, kenn diesen Git-Befehl." |
+| Widerspruch | „<Verbreitete Annahme> stimmt nicht." | „Deine AI-Agenten gehören NICHT in die Cloud." |
+| Konkretes Ergebnis | „<Konkretes Ergebnis> mit <einfachem Mittel>." | „Fünf Claude-Code-Sessions an einem Repo, ohne dass eine die andere stört." |
+| Weiterleiten | „Schick das jedem, der …" | „Schick das jedem, der noch mit `git stash` zwischen Branches springt." |
+
+- **„Ich habe X immer falsch gemacht, bis …" nicht wörtlich verwenden.** Die Pannen-Erzählung widerspricht dem souveränen Ton. Dieselbe Spannung liefern „Altes Werkzeug, neuer Zweck" und „Die meisten / ich": Es gibt eine bessere Art, und Johannes kennt sie.
+- Zahlen im Hook nur, wenn sie stimmen und etwas aussagen (das Jahr 2015 für `git worktree` steht in den Release Notes von Git 2.5).
+- Formel nicht zwei Tage hintereinander wiederholen.
+
 ### Skript-Aufbau (Knobelaufgabe)
 
 1. **Hook als Frage an den Zuschauer:** „Ich habe eine kleine Knobelaufgabe für dich. Findest du den Angriff in diesem AI-Skill?", gesprochen und als Text im Bild. Das Material ist dabei oben schon zu sehen.
@@ -148,12 +183,38 @@ Für jede Szene baut die Sitzung ein eigenes Bild im agentic.schule-Look statt e
 
 Keine Vorstellung („Hallo, ich bin Johannes …"), kein „Tag N" im gesprochenen Text. Wer Johannes ist, steht im Profil.
 
+### Skript-Aufbau (Setup-Video)
+
+Für Artikel über ein eigenes Setup. Vorbild sind die beiden Hit-Reels von @josephbchandler (Oktober 2026). Ihre Flops hatten dieselbe Machart, zeigten aber Einordnung und Vergleich statt eines Setups. Den Unterschied macht also der Inhalt: ein konkretes, nachmachbares eigenes Setup mit echten Bildschirmen.
+
+1. **Ich-Hook mit „weil" und einem Alltagsproblem:** „Ich habe meinen AI-Agenten einen eigenen Mac mini gegeben, weil ich meinen Laptop zuklappen will, ohne dass sie aufhören zu arbeiten." Der Werkzeugname (Claude Code) fällt im ersten Satz.
+2. **Das Problem konkret:** zwei, drei Alltagssituationen („bis ich ihn zuklappe, in den Rucksack stecke oder der Akku leer ist").
+3. **Ein zweiter, emotionaler Grund:** meist Sicherheit („Auf meinem Laptop liegen meine Passwörter, meine Mails, mein ganzes Leben.").
+4. **Drei Schritte, jeder mit einem echten Bildschirm:** „Ich habe … Dann … Dann …". Echte Ausgaben vom eigenen Rechner (`pmset -g`, `tailscale status`, `tmux ls`), private Adressen maskiert.
+5. **„Und jetzt kommt das Wichtigste:"** ein einzelner Befehl oder Klick mit sichtbarem Ergebnis, am besten als echte Bildschirmaufnahme.
+6. **Das Gefühl in einem Satz:** „Fühlt sich an, als liefe alles auf meinem Handy. Läuft aber im Keller."
+7. **Aufruf mit Stichwort:** „Mein komplettes Setup steht Schritt für Schritt in meinem Artikel. Folg mir und kommentiere ‚Mini', dann schick ich ihn dir."
+
+- **Länge 45 bis 50 Sekunden.** Länger kostet Zuschauer am Ende. Nach dem Schnitt der Versprecher in einem zweiten Durchgang straffen: Pausen auf 0,2 s, Füllwörter wie „halt", „nun", „eigentlich", „endlich" raus.
+- **Cover mit Nutzen** in zwei, drei Wörtern („Claude Code 24/7"), kein Vergleich („Mac mini vs. Cloud").
+- **Drehen:** hochkant vor der schwarzen Kellerwand, kein schwarzes Shirt, ein Licht seitlich von hinten. Ein ganzer Durchlauf pro Take, Versprecher einfach wiederholen; Underlord nimmt den letzten vollständigen Durchlauf.
+- **Eigene Aufnahmen** (Gerät an seinem Platz, Laptop zuklappen, Befehl tippen, Handy) machen das Video echt. Für jede fehlende Aufnahme steht ein gerendertes Ersatzbild bereit.
+- Layout: „Variante: Wechsel zwischen Vollbild und Split-Screen" oben. Vollständiges Beispiel mit Drehliste und Underlord-Anweisungen: das Mac-mini-Setup-Video (Bilder unter `docs/video-bilder/mini-setup/`).
+
 ## Der Aufruf auf den Kurzvideo-Plattformen
 
-- **Überall derselbe Satz:** „Den ganzen Artikel findest du auf meiner Website: agentic.schule". Gesprochen am Ende des Videos, dazu `agentic.schule` als Text im Bild, und derselbe Satz in der Caption.
-- **Kein Kommentar-Keyword, keine DM-Automatisierung.** Die Website funktioniert auf jeder Plattform gleich, DMs nicht: Auf TikTok lässt sich ManyChat aus der EU nicht verbinden, DMs von Instagram an Nicht-Follower landen im Anfrage-Ordner, Shorts haben gar keinen DM-Weg, und Meta stuft „Kommentiere ein bestimmtes Wort" auf Facebook als *Comment Baiting* ein. Kommentare gehören laut Instagram ohnehin nicht zu den drei wichtigsten Ranking-Signalen.
-- **Voraussetzung:** Der neue Artikel steht auf agentic.schule ganz oben und ist ohne Suchen zu finden.
-- **Fragt jemand in den Kommentaren nach dem Link,** öffentlich mit der Adresse antworten.
+Zwei Formen, je nach Video:
+
+- **Standard (Knobelaufgabe, offene Frage):** „Den ganzen Artikel findest du auf meiner Website: agentic.schule". Gesprochen am Ende des Videos, dazu `agentic.schule` als Text im Bild, und derselbe Satz in der Caption. Voraussetzung: Der neue Artikel steht auf agentic.schule ganz oben und ist ohne Suchen zu finden.
+- **Setup-Video: Folgen und Stichwort.** „Folg mir und kommentiere ‚Mini', dann schick ich ihn dir." Gesprochen am Ende, derselbe Satz in der Caption. Die Kommentare treiben die Reichweite, deshalb steht der Link **nirgends sichtbar**: nicht im Video, nicht in der Caption, nicht als angepinnter Kommentar. Das Folgen löst zwei Probleme: Bei Followern erscheint der Nachrichten-Knopf, und DMs an Follower landen im Posteingang statt in den Anfragen oder im Spam.
+- **Jedes Codewort bekommt sofort einen Kurzlink,** ohne Rückfrage, sobald das Codewort feststeht: `agentic.schule/<codewort>` (kleingeschrieben) leitet auf die deutsche Fassung des Artikels weiter. Eintrag in `public/_redirects` im Website-Repo (`Agentic-Schule/agentic-schule-website`, lokal `~/Work/haushoppe-headquarter/agentic.schule`), direkt auf `main` committen und pushen, über einen eigenen Worktree auf `origin/main`. Format: `/mini  /blog/<slug>?utm_source=kurzlink&utm_campaign=mini  302`. Nach dem Deploy mit `curl -sI https://agentic.schule/<codewort>` prüfen. Der Kurzlink geht nur per DM raus.
+- **Antworten per DM, Stand Oktober 2026:**
+  - **Instagram:** automatisiert über die Private Replies der Instagram-API (eigene App, kein Drittanbieter): genau eine Nachricht pro Kommentar, innerhalb von 7 Tagen, bei Followern im Posteingang, sonst in den Nachrichtenanfragen ([Meta-Doku Private Replies](https://developers.facebook.com/docs/instagram-platform/private-replies/)). Private Profile bekommen den Link erst, wenn sie die Folgeanfrage bestätigt haben.
+  - **TikTok:** Eine API für Direktnachrichten gibt es in der EU nicht ([TikTok Business Messaging API](https://business-api.tiktok.com/portal/docs/access-to-business-messaging-api/v1.3)). Die DM geht deshalb über den Browser. Nimmt ein Konto keine Nachrichten an, folgt Johannes ihm und bittet öffentlich ums Zurückfolgen, ohne Link; nach dem Zurückfolgen kommt die DM. **YouTube Shorts** haben keinen DM-Weg.
+  - **Der Nachrichten-Knopf erscheint erst nach dem Folgen** (Johannes' Beobachtung): Öffentliches Profil → folgen → Knopf da. Privates Profil → Folgeanfrage → Knopf erst nach Bestätigung. Teen Accounts lassen sich laut Instagram nur von Leuten anschreiben, denen sie selbst folgen ([Teen Accounts](https://about.instagram.com/blog/announcements/instagram-teen-accounts)).
+  - **Sperre vermeiden:** Laut Erfahrungsberichten flaggt Instagram vor allem Muster (gleicher Text, gleicher Link, gleicher Takt), weniger die Menge ([ManyChat Community](https://community.manychat.com/general-q-a-43/best-way-to-add-random-delays-to-ig-comment-triggers-to-avoid-action-blocks-9904)). Drei bis fünf Textvarianten im Wechsel, in Etappen antworten. Erste DM gern ohne Link („Danke! Soll ich dir den Link schicken?"), der Link nach der Antwort; DMs mit Link an viele Nicht-Follower landen laut Berichten im versteckten Spam-Ordner ([Reddit](https://www.reddit.com/r/InstagramMarketing/comments/1tm46ru/commenttodm_automation_going_to_spammessage/)). Feste Grenzwerte veröffentlicht Instagram nicht.
+  - **Öffentliche Antworten enthalten nie den Link.** Er geht nur per DM raus. Öffentlich gibt es höchstens eine kurze Bestätigung oder die Bitte ums Folgen, mit einigen Stunden Abstand zwischen zwei Antworten; viele öffentliche Antworten in kurzer Zeit führen schneller zur Sperre als DMs.
+  - **Antworten auf eingehende DMs:** Fragen in DMs landen bei Johannes. Seine freigegebene Antwort hinterlegt die Social-Bot-Session als Auftrag (`ig.py auftrag` bzw. `tt.py auftrag` im privaten Repo), und der nächste Lauf sendet sie genau einmal, mit einem agentic.schule-Link oder ganz ohne Link. Einzelheiten stehen in den READMEs der beiden Bots.
 - **LinkedIn und X:** Der Link steht im Post.
 
 ## Links
@@ -290,8 +351,9 @@ Abonnieren: Hier gibt es regelmäßig fundierte Tipps zu AI.
 | LinkedIn | https://www.linkedin.com/in/johanneshoppe/ |
 | X | https://x.com/JohannesHoppe |
 | Bluesky | https://bsky.app/profile/johanneshoppe.de |
+| Threads | https://www.threads.com/@_johannes_hoppe_ |
 
-Nach jeder Veröffentlichung prüft die Sitzung ungefragt, ob der Tag auf allen sechs Kanälen erschienen ist, und meldet nur die Lücken. Bluesky über die öffentliche API, YouTube über den RSS-Feed, X und Instagram über den Playwright-MCP; LinkedIn (Login-Wand) und TikTok (Captcha) sind nicht prüfbar. Dabei auch die Texte gegen die Faktenregel lesen; YouTube-Titel sind davon ausgenommen (siehe YouTube Shorts).
+Nach jeder Veröffentlichung prüft die Sitzung ungefragt, ob der Tag auf allen sieben Kanälen erschienen ist, und meldet nur die Lücken. Bluesky über die öffentliche API, YouTube über den RSS-Feed, X, Threads und Instagram über den Playwright-MCP (Threads ist ausgeloggt lesbar); LinkedIn (Login-Wand) und TikTok (Captcha) sind nicht prüfbar. Dabei auch die Texte gegen die Faktenregel lesen; YouTube-Titel sind davon ausgenommen (siehe YouTube Shorts).
 
 ## Faktenregel
 
