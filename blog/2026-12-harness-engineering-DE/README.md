@@ -145,6 +145,9 @@ Eine Ebene tiefer baust du die Schleife selbst, aber auf einer Bibliothek, die d
 | [Vercel AI SDK](https://github.com/vercel/ai) | Apache-2.0 | Schlanker Kern, Freigaben pro Werkzeug über `toolApproval`, MCP-Client. Lokale Server über `@ai-sdk/openai-compatible`. |
 | [LangGraph.js](https://github.com/langchain-ai/langgraphjs) | MIT | Unterbrechen und Fortsetzen mit dauerhaftem Zustand, etwa über [`checkpoint-sqlite`](https://github.com/langchain-ai/langgraphjs/tree/main/libs/checkpoint-sqlite). Dafür der schwerere LangChain-Unterbau. |
 | [Mastra](https://github.com/mastra-ai/mastra) | Apache-2.0 plus Enterprise-Lizenz | Das umfangreichste Paket mit Workflows, Gedächtnis und Evals. Code in `ee/`-Verzeichnissen ist laut Lizenz „not open source" und liegt teils im Kern. |
+| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | MIT | Für .NET und Python, laut README für Teams, die „provider flexibility" brauchen, mit Workflows und Checkpointing. Das Gegenstück, wenn du in C# baust. |
+
+Drei dieser Bausteine setze ich selbst schon ein. In [learnly.school](https://learnly.school), einer Plattform für Lehrkräfte, nutze ich das Vercel AI SDK für kleine, klar umrissene Aufgaben: `generateText` und `generateObject` mit einem Anbieter nach Wahl, auch ein lokales Ollama über `@ai-sdk/openai-compatible`. Für so etwas Kleines braucht es kein weiteres Gerüst. In meiner öffentlichen Demo [Agentic Analytics with Angular](https://github.com/angular-schule/demo-agentic-analytics) läuft derselbe Agent zweimal: mit Mastra in TypeScript und mit dem Microsoft Agent Framework in C#. Die Telemetrie von Mastra ist dort abgeschaltet, mit genau dem Schalter aus der nächsten Tabelle.
 
 ### Die Voreinstellungen prüfen
 

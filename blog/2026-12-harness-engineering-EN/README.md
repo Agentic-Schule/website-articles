@@ -145,6 +145,9 @@ One level down you write the loop yourself, but on a library that unifies the pr
 | [Vercel AI SDK](https://github.com/vercel/ai) | Apache-2.0 | Lean core, approvals per tool via `toolApproval`, MCP client. Local servers via `@ai-sdk/openai-compatible`. |
 | [LangGraph.js](https://github.com/langchain-ai/langgraphjs) | MIT | Interrupt and resume with durable state, for example via [`checkpoint-sqlite`](https://github.com/langchain-ai/langgraphjs/tree/main/libs/checkpoint-sqlite). In exchange, the heavier LangChain stack. |
 | [Mastra](https://github.com/mastra-ai/mastra) | Apache-2.0 plus enterprise license | The most extensive package, with workflows, memory, and evals. Code in `ee/` directories is "not open source" according to its license and partly lives in the core. |
+| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | MIT | For .NET and Python, according to its README for teams that "need provider flexibility", with workflows and checkpointing. The counterpart if you build in C#. |
+
+I already use three of these building blocks myself. In [learnly.school](https://learnly.school), a platform for teachers, I use the Vercel AI SDK for small, well-defined tasks: `generateText` and `generateObject` with a provider of choice, including a local Ollama via `@ai-sdk/openai-compatible`. Something this small needs no further scaffolding. In my public demo [Agentic Analytics with Angular](https://github.com/angular-schule/demo-agentic-analytics), the same agent runs twice: with Mastra in TypeScript and with the Microsoft Agent Framework in C#. Mastra's telemetry is switched off there, with exactly the switch from the next table.
 
 ### Check the defaults
 
