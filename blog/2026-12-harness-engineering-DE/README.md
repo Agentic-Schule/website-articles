@@ -20,7 +20,7 @@ header: header.jpg
 
 **Ein Harness ist alles an einem AI-Agenten außer dem Modell: die Werkzeuge, die Schleife, das Gedächtnis und die Regeln, was der Agent darf. Harness Engineering heißt, sich so ein Gerüst zu bauen oder ein bestehendes anzupassen. Die Schleife ist in wenigen Zeilen geschrieben. Die Arbeit steckt in Freigaben, in Rechten und im Umgang mit fremdem Text. Und in den Voreinstellungen fertiger Bausteine, denn einige schicken Daten an ihren Hersteller, bis du es abschaltest. Dieser Artikel zeigt, was ein Harness leistet, welche fertigen Harnesses und Bibliotheken es heute gibt und wie ich mich für ein eigenes Projekt entschieden habe.**
 
-Nach [Prompt und Context](https://agentic.schule/blog/2026-10-prompt-context-engineering), [Loop](https://agentic.schule/blog/2026-10-loop-engineering) und [Graph Engineering](https://agentic.schule/blog/2026-10-graph-engineering) ist das der Begriff, auf dem die anderen laufen. Der Artikel ist für sich lesbar.
+Nach [Prompt und Context](https://agentic.schule/blog/2026-10-prompt-context-engineering), [Loop](https://agentic.schule/blog/2026-10-loop-engineering) und [Graph Engineering](https://agentic.schule/blog/2026-10-graph-engineering) geht es jetzt um die Software, in der all das läuft. Der Artikel ist für sich lesbar.
 
 ## Inhalt
 
@@ -32,7 +32,7 @@ Ein Sprachmodell kann nur eines: Text vorhersagen. Es liest keine Datei, führt 
 
 > The term harness has emerged as a shorthand to mean everything in an AI agent except the model itself
 
-> **💡 Merke:** Agent = Modell + Harness. Das Modell urteilt, der Harness handelt.
+> **💡 Merke:** Agent = Modell + Harness. Das Modell entscheidet, welches Werkzeug es aufruft; der Harness führt es aus.
 
 Ein Harness liefert dem Modell vier Dinge:
 
@@ -41,17 +41,17 @@ Ein Harness liefert dem Modell vier Dinge:
 3. **Kontext-Management**: Was bleibt im begrenzten Kontextfenster, was wird zusammengefasst, was liegt auf der Platte?
 4. **Rechte und Sicherungen**: Welche Werkzeuge sind erlaubt, und wann muss ein Mensch bestätigen?
 
-Claude Code ist ein Harness, OpenCode ist einer, und jeder selbst geschriebene Agent hat einen. Den Begriff Harness Engineering hat übrigens Mitchell Hashimoto [Anfang 2026 geprägt](https://mitchellh.com/writing/my-ai-adoption-journey). Heute steht er für sich: Du baust dir ein Gerüst um ein Modell oder passt ein vorhandenes an.
+Claude Code ist ein Harness, OpenCode ist einer, und jeder selbst geschriebene Agent hat einen. Den Begriff Harness Engineering verwendet übrigens Mitchell Hashimoto [Anfang 2026 in einem Blogpost](https://mitchellh.com/writing/my-ai-adoption-journey). Heute steht er für sich: Du baust dir ein Gerüst um ein Modell oder passt ein vorhandenes an. Bevor wir uns ansehen, wie so ein Gerüst aufgebaut ist, lohnt ein Blick auf die Zahlen, die dazu kursieren.
 
-## Was an den viralen Zahlen dran ist
+## Was ist an den viralen Zahlen dran?
 
-Kaum ein Begriff hat in den sozialen Medien so viele Zahlen angezogen. Drei davon kursieren besonders oft. Alle drei haben einen wahren Kern, und alle drei sind verkürzt.
+In den sozialen Medien kursieren zu Harnesses einige Zahlen. Drei davon schauen wir uns an. Alle drei haben einen wahren Kern, und alle drei sind verkürzt.
 
 - **„Claude Code ist zu 98 % keine KI."** Die Zahl stammt aus einem Paper von MBZUAI und UCL, [„Dive into Claude Code"](https://arxiv.org/abs/2604.14228). Die Autoren haben sie allerdings nicht selbst gemessen, sie zitieren eine Schätzung aus der Community: „Community analysis of the extracted source estimates that only about 1.6% of Claude Code's codebase constitutes AI decision logic". Wahr ist: Der Harness ist der weitaus größere Teil des Codes. Verkürzt ist die Pointe. Jede Entscheidung in der Schleife trifft das Modell.
 - **„NVIDIAs Harness plus Opus 5 schafft 100 % bei ARC-AGI-3, Opus 5 allein nur 30 %."** NVIDIA meldet das [selbst](https://developer.nvidia.com/blog/nvidia-avo-reaches-100-on-arc-agi-3-demonstrating-a-frontier-level-general-purpose-architecture-for-long-horizon-autonomous-agents/): „AVO achieved a 100.00 RHAE score across all 25 environments in the ARC-AGI-3 public set". Im selben Beitrag steht aber auch, dass das „not results on the semi-private or fully private competition sets" sind. Die rund 30 % für Opus 5 auf der [offiziellen Rangliste](https://arcprize.org/leaderboard) stammen aus einem anderen Aufbau, auch das schreibt NVIDIA dazu. Ein selbst gemeldetes Ergebnis auf dem öffentlichen Testset ist etwas anderes als ein bestätigter Wettbewerbswert.
 - **„DeepSeek hat einen komplett modularen Open-Source-Harness veröffentlicht."** Den gibt es: [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness), MIT-Lizenz, Beschreibung „Everything is a Plugin". Die README warnt allerdings selbst vor „COMPATIBILITY-BREAKING CHANGES". Es ist eine Vorschau für Entwickler, kein fertiges Produkt.
 
-Das Muster ist immer dasselbe: Der Kern steht in einer Primärquelle, der Post lässt die Einschränkungen weg. Eine Zahl aus einem Reel zeigt dir deshalb nur, wo du nachlesen solltest.
+Lies bei solchen Zahlen die Primärquelle, die Einschränkungen stehen meist dort. Was ein Harness wirklich tut, zeigt ein Blick auf seinen Kern.
 
 ## Der Kern: eine Schleife mit Werkzeugen
 
@@ -77,11 +77,11 @@ Als durchgehendes Beispiel dient in diesem Artikel ein Agent, der Belege in eine
 
 Will das Modell das Werkzeug benutzen, antwortet es mit `stop_reason: "tool_use"` und einem Block mit Namen und Argumenten. Dein Code liest den Beleg und schickt das Ergebnis im nächsten Request als `tool_result` zurück, verknüpft über `tool_use_id`. Bei [OpenAI](https://developers.openai.com/api/docs/guides/function-calling) heißen die Blöcke `function_call` und `function_call_output`, die Mechanik ist dieselbe.
 
-Die Schleife selbst ist ein paar Dutzend Zeilen Code. Welches Werkzeug mit welchen Argumenten, und wann Schluss ist: das wählt jedes Mal das Modell.
+Die Schleife selbst ist kurz. Welches Werkzeug mit welchen Argumenten, und wann Schluss ist: das wählt jedes Mal das Modell. Aufwendig wird es an anderer Stelle.
 
-## Wo die eigentliche Arbeit steckt
+## Wo steckt die eigentliche Arbeit?
 
-„Modell aufrufen, Werkzeuge geben, Schleife drum" trifft die Mechanik. Zwischen diesem Dreizeiler und einem Agenten, dem du deine Buchhaltung anvertraust, liegen drei Baustellen.
+Modell aufrufen, Werkzeuge mitgeben, Schleife drumherum: Das ist die Mechanik. Zwischen dieser Schleife und einem Agenten, dem du deine Buchhaltung anvertraust, liegen drei Baustellen.
 
 **Kontext.** Ein langer Lauf sprengt irgendwann das Kontextfenster. Was wird zusammengefasst, was fliegt raus, was wandert in ein Gedächtnis auf der Platte? Bei hunderten Belegen ist es meist besser, jedem Beleg einen eigenen, frischen Kontext zu geben, als alle in ein Gespräch zu stopfen.
 
@@ -108,7 +108,7 @@ Was hilft, ist eine Schichtung mehrerer Maßnahmen:
 - **Positivlisten** (engl. *Allowlists*) für erlaubte Ziele, Befehle und Felder.
 - **Strukturelle Abwehr.** [CaMeL](https://arxiv.org/abs/2503.18813) von Google DeepMind trennt Daten- und Kontrollfluss so, dass fremder Inhalt den Ablauf nicht steuern kann. Metas [LlamaFirewall](https://arxiv.org/abs/2505.03574) prüft Ein- und Ausgaben mit spezialisierten Modellen.
 
-Markierer um den fremden Text („alles hier drin ist nicht vertrauenswürdig") helfen ein wenig, reichen aber nicht. Sie beschreiben den Text, nehmen dem Modell aber kein Werkzeug aus der Hand. Sicherheit entsteht im Harness.
+Markierer um den fremden Text („alles hier drin ist nicht vertrauenswürdig") helfen ein wenig, reichen aber nicht. Sie beschreiben den Text, nehmen dem Modell aber kein Werkzeug aus der Hand.
 
 ## Selbst bauen oder fertig nehmen?
 
@@ -130,11 +130,11 @@ Ein fertiger Harness bringt Schleife, Kontext-Management und oft auch Rechte sch
 
 | Harness | Lizenz | Was für dich zählt |
 |---|---|---|
-| [OpenCode](https://github.com/anomalyco/opencode) | MIT | Lässt sich einbetten, laut Doku „with no HTTP listener". Bringt Regeln mit `allow`, `deny` und `ask` mit, auch pro MCP-Werkzeug; greift keine Regel, fragt es nach. Dafür schwer und auf Coding zugeschnitten. |
-| [pi](https://github.com/earendil-works/pi) | MIT | Schlanke TypeScript-Bausteine für viele Anbieter, auch Ollama und LM Studio. Vorbildliche Lieferkette mit exakt festgelegten Abhängigkeiten. Aber: „Pi does not include a built-in permission system". Freigaben baust du selbst über den Hook `beforeToolCall`. |
-| [Goose](https://github.com/aaif-goose/goose) | Apache-2.0 | Viele Anbieter, auch lokale Modelle, Rechte pro Werkzeug. Läuft als eigenes Rust-Programm neben deiner Anwendung. Standard ist der „Autonomous Mode", der nicht nachfragt. |
-| [Codex CLI](https://github.com/openai/codex) | Apache-2.0 | Spricht nur noch OpenAIs Responses-API, der Chat-Modus ist entfernt. Für austauschbare Anbieter ungeeignet. |
-| Claude Agent SDK | proprietär | „© Anthropic PBC. All rights reserved" und nur für Claude. |
+| [OpenCode](https://github.com/anomalyco/opencode) | MIT | Lässt sich einbetten, laut [Doku](https://opencode.ai/docs/build/sdk) „with no HTTP listener". Bringt Regeln mit `allow`, `deny` und `ask` mit, auch pro MCP-Werkzeug. Die mitgelieferte [Grundregel](https://opencode.ai/docs/permissions) erlaubt allerdings alles außer dem Lesen von `.env`-Dateien. Dafür schwer und auf Coding zugeschnitten. |
+| [pi](https://github.com/earendil-works/pi) | MIT | Schlanke TypeScript-Bausteine für viele Anbieter, auch Ollama und LM Studio. Alle Abhängigkeiten sind auf exakte Versionen festgelegt. Aber: „Pi does not include a built-in permission system". Freigaben baust du selbst über den Hook `beforeToolCall`. |
+| [Goose](https://github.com/aaif-goose/goose) | Apache-2.0 | Viele Anbieter, auch lokale Modelle, Rechte pro Werkzeug. Läuft als eigenes Rust-Programm neben deiner Anwendung. Standard ist laut [Doku](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/managing-tools/goose-permissions.md) der „Autonomous Mode", der nicht nachfragt. |
+| [Codex CLI](https://github.com/openai/codex) | Apache-2.0 | Spricht nur noch OpenAIs Responses-API, `wire_api = "chat"` ist laut [Quellcode](https://github.com/openai/codex/blob/main/codex-rs/model-provider-info/src/lib.rs) „no longer supported". Andere Anbieter gehen also nur, wenn sie diese API anbieten. |
+| Claude Agent SDK | proprietär | „© Anthropic PBC. All rights reserved" ([Lizenz](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/LICENSE.md)) und nur für Claude. |
 
 ### Bibliotheken für den eigenen Harness
 
@@ -144,24 +144,24 @@ Eine Ebene tiefer baust du die Schleife selbst, aber auf einer Bibliothek, die d
 |---|---|---|
 | [Vercel AI SDK](https://github.com/vercel/ai) | Apache-2.0 | Schlanker Kern, Freigaben pro Werkzeug über `toolApproval`, MCP-Client. Lokale Server über `@ai-sdk/openai-compatible`. |
 | [LangGraph.js](https://github.com/langchain-ai/langgraphjs) | MIT | Unterbrechen und Fortsetzen mit dauerhaftem Zustand, etwa über [`checkpoint-sqlite`](https://github.com/langchain-ai/langgraphjs/tree/main/libs/checkpoint-sqlite). Dafür der schwerere LangChain-Unterbau. |
-| [Mastra](https://github.com/mastra-ai/mastra) | Apache-2.0 plus Enterprise-Lizenz | Das umfangreichste Paket mit Workflows, Gedächtnis und Evals. Code in `ee/`-Verzeichnissen ist laut Lizenz „not open source" und liegt teils im Kern. |
-| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | MIT | Für .NET und Python, laut README für Teams, die „provider flexibility" brauchen, mit Workflows und Checkpointing. Das Gegenstück, wenn du in C# baust. |
+| [Mastra](https://github.com/mastra-ai/mastra) | Apache-2.0 plus Enterprise-Lizenz | Großer Funktionsumfang mit Workflows, Gedächtnis und *Evals* (automatisierten Qualitätstests). Code in `ee/`-Verzeichnissen ist laut Lizenz „not open source" und liegt teils im Kern. |
+| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | MIT | Für .NET und Python, laut README für Teams, die „provider flexibility" brauchen, mit Workflows und *Checkpointing* (Zwischenstände speichern und später fortsetzen). Das Gegenstück, wenn du in C# baust. |
 
-Drei dieser Bausteine setze ich selbst schon ein. In [learnly.school](https://learnly.school), einer Plattform für Lehrkräfte, nutze ich das Vercel AI SDK für kleine, klar umrissene Aufgaben: `generateText` und `generateObject` mit einem Anbieter nach Wahl, auch ein lokales Ollama über `@ai-sdk/openai-compatible`. Für so etwas Kleines braucht es kein weiteres Gerüst. In meiner öffentlichen Demo [Agentic Analytics with Angular](https://github.com/angular-schule/demo-agentic-analytics) läuft derselbe Agent zweimal: mit Mastra in TypeScript und mit dem Microsoft Agent Framework in C#. Die Telemetrie von Mastra ist dort abgeschaltet, mit genau dem Schalter aus der nächsten Tabelle.
+Drei dieser Bausteine setze ich selbst schon ein. In [learnly.school](https://learnly.school), einer Plattform für Lehrkräfte, nutze ich das Vercel AI SDK für kleine, klar umrissene Aufgaben: `generateText`, auch mit strukturierter Ausgabe nach einem Schema, mit einem Anbieter nach Wahl, auch ein lokales Ollama über `@ai-sdk/openai-compatible`. Für so etwas Kleines braucht es kein weiteres Gerüst. In meiner öffentlichen Demo [Agentic Analytics with Angular](https://github.com/angular-schule/demo-agentic-analytics) läuft derselbe Agent zweimal: mit Mastra in TypeScript und mit dem Microsoft Agent Framework in C#. Die Telemetrie von Mastra ist dort abgeschaltet, mit genau dem Schalter aus der nächsten Tabelle.
 
 ### Die Voreinstellungen prüfen
 
-Die wichtigste Erkenntnis aus diesem Vergleich steht in keiner Feature-Liste. Mehrere Bausteine schicken standardmäßig Daten an ihren Hersteller oder leiten Anfragen um. Für eine Anwendung mit sensiblen Daten ist jede dieser Voreinstellungen ein Ausschlusskriterium, solange sie nicht abgeschaltet ist:
+Für mich die wichtigste Erkenntnis aus diesem Vergleich steht in keiner Feature-Liste. Mehrere Bausteine schicken standardmäßig Daten an ihren Hersteller oder leiten Anfragen um. Für eine Anwendung mit sensiblen Daten ist jede dieser Voreinstellungen ein Ausschlusskriterium, solange sie nicht abgeschaltet ist:
 
 | Baustein | Voreinstellung | Abschalten |
 |---|---|---|
 | Vercel AI SDK | Ein Modellname als Text läuft über Vercels Gateway: „By default, the AI SDK uses the Vercel AI Gateway" ([README](https://github.com/vercel/ai)) | Anbieter immer als Instanz übergeben (siehe Code unten) |
 | Mastra | Telemetrie an PostHog ist an, solange `MASTRA_TELEMETRY_DISABLED` nicht gesetzt ist ([Quellcode](https://github.com/mastra-ai/mastra/blob/main/packages/core/src/telemetry/posthog.ts)) | `MASTRA_TELEMETRY_DISABLED=1` |
-| OpenAI Agents SDK | „Tracing is enabled by default in server runtimes", die Daten gehen an OpenAI ([Doku](https://github.com/openai/openai-agents-js/blob/main/docs/src/content/docs/guides/tracing.mdx)) | `OPENAI_AGENTS_DISABLE_TRACING=1` |
+| OpenAI Agents SDK, OpenAIs eigene Bibliothek für Agenten | „Tracing is enabled by default in server runtimes": Ein Mitschnitt der Läufe geht an OpenAI ([Doku](https://github.com/openai/openai-agents-js/blob/main/docs/src/content/docs/guides/tracing.mdx)) | `OPENAI_AGENTS_DISABLE_TRACING=1` |
 | Ollama | Die lokale API kann auch Cloud-Modelle ausführen: „Run cloud models from the Ollama app, CLI, local API, or official libraries" ([Doku](https://docs.ollama.com/cloud)) | `OLLAMA_NO_CLOUD=1` ([FAQ](https://docs.ollama.com/faq)) |
 | pi | Die CLI lädt zur Laufzeit neue Modell-Kataloge von pi.dev nach ([README](https://github.com/earendil-works/pi)) | Die Bibliothek kennt einen Offline-Betrieb (`allowNetwork`); vor dem Einsatz prüfen |
 
-> **⚠️ Achtung:** „Lokal" heißt bei Ollama nicht automatisch lokal. Wer seinen Nutzern Lokalität verspricht, schaltet die Cloud-Funktionen ab und prüft das.
+> **⚠️ Achtung:** „Lokal" heißt bei Ollama nicht automatisch lokal. Wer seinen Nutzern Lokalität verspricht, schaltet die Cloud-Funktionen ab und beobachtet die ausgehenden Verbindungen.
 
 ### Und das Modell?
 
@@ -186,7 +186,7 @@ import { z } from 'zod';
 // ❌ Ein Modellname als Text läuft über Vercels Gateway
 // const model = 'anthropic/claude-opus-5-5';
 
-// ✅ Lokal: llama-server, Ollama oder LM Studio
+// ✅ Lokal: LM Studio lauscht auf Port 1234, Ollama auf 11434, llama-server auf 9931
 const local = createOpenAICompatible({
   name: 'local',
   baseURL: 'http://localhost:1234/v1',
@@ -198,6 +198,11 @@ const model = useCloud ? anthropic('claude-opus-5-5') : local('gemma-4');
 const agent = new ToolLoopAgent({
   model,
   tools: {
+    listCategories: tool({
+      description: 'Listet die Kategorien, in die gebucht werden darf',
+      inputSchema: z.object({}),
+      execute: async () => lexware.listCategories(),
+    }),
     readVoucher: tool({
       description: 'Liest einen Beleg mit Betrag, Datum und Rechnungssteller',
       inputSchema: z.object({ id: z.string() }),
@@ -219,17 +224,19 @@ const result = await agent.generate({
 });
 ```
 
-`lexware` steht hier für den eigenen Client der Buchhaltungs-API, `useCloud` für die Einstellung des Nutzers, und `gemma-4` für den Namen, unter dem das Modell im lokalen Server geladen ist. Lesen darf der Agent frei. Will er buchen, kommt statt der Ausführung eine Freigabe-Anfrage zurück (`tool-approval-request`), die der Mensch [bestätigt oder ablehnt](https://github.com/vercel/ai/blob/main/content/docs/03-agents/06-tool-approvals.mdx).
+`lexware` steht hier für den eigenen Client der Buchhaltungs-API, `useCloud` für die Einstellung des Nutzers, und `gemma-4` für den Namen, unter dem das Modell im lokalen Server geladen ist. Lesen darf der Agent frei. Will er buchen, endet der Aufruf mit einer Freigabe-Anfrage (`tool-approval-request`) statt mit der Buchung. Bestätigt der Mensch, hängst du eine `tool-approval-response` an die Nachrichten und rufst den Agenten [ein zweites Mal auf](https://github.com/vercel/ai/blob/main/content/docs/03-agents/06-tool-approvals.mdx); erst dann wird gebucht.
 
-Gleichwertig im Rennen ist pi mit seinen Bausteinen `pi-ai` und `pi-agent-core`. Es kommt mit noch weniger Abhängigkeiten aus und ist bei der Lieferkette vorbildlich. Dafür baue ich die Freigaben komplett selbst. Welche der beiden Bibliotheken es wird, entscheidet ein kleiner Prototyp.
+Die beiden anderen Baustellen bleiben beim dünnen Harness Eigenarbeit. Jeder Beleg bekommt einen eigenen Aufruf mit frischem Kontext. Der eigene Lexware-Client prüft vor dem Buchen den Status des Belegs, damit nach einem Abbruch nichts doppelt gebucht wird, und schreibt jeden Aufruf ins Protokoll.
+
+Gleichwertig im Rennen ist pi mit seinen Bausteinen `pi-ai` und `pi-agent-core`. Es legt alle Abhängigkeiten auf exakte Versionen fest. Dafür baue ich die Freigaben komplett selbst. Welche der beiden Bibliotheken es wird, entscheidet ein kleiner Prototyp.
 
 ## Fazit
 
-Harness Engineering klingt nach einer neuen Disziplin. Im Kern bedeutet es: Du baust das Gerüst um ein Modell selbst oder passt ein vorhandenes an. Die Schleife ist schnell geschrieben, und ich empfehle jedem, sie einmal von Hand zu bauen. Die eigentliche Arbeit sind Freigaben, Rechte und der Umgang mit fremdem Text.
+Harness Engineering heißt: Du baust das Gerüst um ein Modell selbst oder passt ein vorhandenes an. Die Schleife ist schnell geschrieben, und ich empfehle jedem, sie einmal von Hand zu bauen. Die Arbeit steckt in Freigaben, Rechten und im Umgang mit fremdem Text.
 
-Ob du selbst baust oder fertig nimmst, entscheiden deine Anforderungen. Für Coding nimm einen fertigen Harness. Für ein eigenes Produkt mit sensiblen Daten bau einen dünnen Harness auf einer Bibliothek, die dich nicht an einen Anbieter bindet. Und lies in jedem Fall die Voreinstellungen, bevor du etwas einbaust. Die Begriffe ziehen übrigens schon weiter, LangChain spricht inzwischen von [Goal Engineering](https://www.langchain.com/blog/goal-engineering). Das Gerüst um das Modell bleibt.
+Ob du selbst baust oder fertig nimmst, entscheiden deine Anforderungen. Für Coding nimm einen fertigen Harness. Für ein eigenes Produkt mit sensiblen Daten bau einen dünnen Harness auf einer Bibliothek, die dich nicht an einen Anbieter bindet. Und lies in jedem Fall die Voreinstellungen, bevor du etwas einbaust.
 
-Fang klein an: eine Schleife, zwei Werkzeuge, ein lokales Modell. Und stell dir bei jedem Agenten die eine Frage, die zählt: Was könnte der schlimmste Text, den dieser Agent je liest, ihn tun lassen?
+Fang klein an: eine Schleife, zwei Werkzeuge, ein lokales Modell. Und frag dich bei jedem Agenten: Was könnte der schlimmste Text, den dieser Agent je liest, ihn tun lassen?
 
 **Fragen, Feedback, eigene Harness-Erfahrungen?** Immer her damit, ich freue mich über jede Nachricht.
 
