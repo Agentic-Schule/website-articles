@@ -167,7 +167,7 @@ Für mich die wichtigste Erkenntnis aus diesem Vergleich steht in keiner Feature
 
 Für den lokalen Betrieb brauchst du eine Laufzeitumgebung mit OpenAI-kompatibler Schnittstelle. Drei sind verbreitet:
 
-- **llama.cpp** mit `llama-server`, MIT-Lizenz, vorgebaut für Windows, macOS und Linux. Werkzeug-Aufrufe laufen [laut README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) mit `--jinja`, Bilder über einen Projektor mit `--mmproj`. Lässt sich mit der eigenen Anwendung ausliefern.
+- **llama.cpp** mit `llama-server`, MIT-Lizenz, vorgebaut für Windows, macOS und Linux. Werkzeug-Aufrufe brauchen die Jinja-Vorlage des Modells, die ist [laut README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) von Haus aus an (`--jinja`). Bilder laufen über einen Projektor mit `--mmproj`. Lässt sich mit der eigenen Anwendung ausliefern.
 - **Ollama**, MIT-Lizenz, in der Regel eine eigene Installation des Nutzers.
 - **LM Studio**, bequem, aber proprietär. Die [Nutzungsbedingungen](https://lmstudio.ai/app-terms) verbieten, es zu „sublicense, distribute, sell". Deine Anwendung darf also ein vorhandenes LM Studio ansprechen, es aber nicht mitliefern.
 

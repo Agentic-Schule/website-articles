@@ -167,7 +167,7 @@ To me, the most important finding from this comparison is in no feature list. Se
 
 For local operation you need a runtime with an OpenAI-compatible interface. Three are common:
 
-- **llama.cpp** with `llama-server`, MIT license, prebuilt for Windows, macOS, and Linux. Tool calls work [according to the README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) with `--jinja`, images via a projector with `--mmproj`. It can ship with your own application.
+- **llama.cpp** with `llama-server`, MIT license, prebuilt for Windows, macOS, and Linux. Tool calls need the model's Jinja template, which [according to the README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) is enabled by default (`--jinja`). Images work via a projector with `--mmproj`. It can ship with your own application.
 - **Ollama**, MIT license, usually a separate installation by the user.
 - **LM Studio**, convenient but proprietary. Its [terms](https://lmstudio.ai/app-terms) forbid users to "sublicense, distribute, sell" it. Your application may talk to an installed LM Studio but must not ship it.
 
