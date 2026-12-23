@@ -8,6 +8,7 @@ Die globalen Regeln aus `~/.claude/CLAUDE.md` gelten zusätzlich, besonders: kei
 
 - **Kein Gelaber, keine Possen. Harte Fakten und Infos, die der Leser wirklich braucht:** Befehle, Konfiguration, Zahlen aus Primärquellen, konkrete Schritte.
 - **Frag dich bei jedem Absatz: Will das überhaupt jemand wissen? Bringt es dem Leser einen konkreten Mehrwert?** Wenn nein, raus damit. Lieber ein kurzer, praktischer Artikel als eine lange Kolumne.
+- **Begriffsgeschichte nur am Rande.** Wer ein Buzzword wann und wo geprägt hat, interessiert den Leser kaum; Begriffe wie Vibe Coding oder Harness Engineering stehen heute für sich. Die Herkunft höchstens als Nebensatz mit Link, nie als eigener Abschnitt. Der Artikel erklärt, was der Begriff heute bedeutet und was man damit tut.
 - **Keine pseudo-intellektuellen Essays.** Ein breiter, essayistischer Einstieg ist die seltene Ausnahme für ein echtes Meinungsstück, nicht der Normalfall. Der Normalfall ist praktisch, konkret und auf den Punkt.
 
 ## Anrede und Perspektive
