@@ -27,6 +27,7 @@ Dieses Repo enthält Blog-Artikel, die unter Johannes Hoppes Namen erscheinen. J
 ## Fachsprache und Code
 
 - **Fachbegriffe bei Erstnennung** kursiv und kurz deutsch erklärt: „den JIT-Modus (Just-in-Time)", „(engl. *Context Summarization*)".
+- **Geläufige Abkürzungen bleiben ohne Erklärung:** LLM, GPU, VM, CI, MCP.
 - API-Namen und Befehle in Inline-Code (`rxResource()`, `/loop`).
 - **Code als Vorher/Nachher** mit sprechenden Kommentaren und `❌`/`✅` für falsch/richtig. Eine durchgehende Beispiel-Domäne (im Buch: BookMonkey).
 - **Analogien und Alltagsmetaphern nur sparsam und nie ungefragt.** Wir beschreiben die Dinge exakt, so wie sie sind, statt sie mit ungenauen Vergleichen zu vereinfachen (etwa „X ist das GitHub für Y" oder „das Docker für Z"). Solche bereichsfremden Vergleiche sind technisch oft ungenau und stiften mehr Verwirrung als Klärung. Bietet sich im Einzelfall wirklich eine Analogie an, dann nur nach Rücksprache mit Johannes. Metaphern ersetzen keine Fakten und schmücken kein bekanntes Problem aus.
@@ -34,6 +35,7 @@ Dieses Repo enthält Blog-Artikel, die unter Johannes Hoppes Namen erscheinen. J
 ## Zeichen
 
 - **Kein Gedankenstrich-Einschub als Stilmittel.** Statt eines dramatischen Strichs entweder zwei ganze Sätze oder ein Semikolon. Ein Strich ist ganz selten erlaubt, wenn er sich wirklich anbietet; die Länge des Strichs ist egal. Der Grund: der Gedankenstrich gilt heute als typisches LLM-Zeichen.
+- **Der `bio`-Block im Frontmatter** bleibt, wie er ist, samt Strich.
 - **Kein Mittelpunkt (·).** Einzige Ausnahme: wörtlich zitierte Programmausgaben, die den Punkt selbst enthalten. Sie stehen exakt im Originalwortlaut als Inline-Code oder Code-Block; das kennzeichnet die Ausnahme. `tools/check-typography.mjs` läuft vor jedem Build und bricht bei einem Mittelpunkt außerhalb von Code ab.
 
 ## Emojis und Kästen
@@ -45,7 +47,12 @@ Dieses Repo enthält Blog-Artikel, die unter Johannes Hoppes Namen erscheinen. J
 
 - **Jedes eingebundene Bild bekommt eine Bildunterschrift.** Der Blog rendert dafür das Markdown-Title-Attribut, den Text in Anführungszeichen hinter der Bild-URL: `![Alt-Text](bild.png "Bildunterschrift")`. Diese Unterschrift erscheint sichtbar unter dem Bild.
 - **Alt-Text und Unterschrift haben verschiedene Aufgaben.** Der Alt-Text beschreibt das Bild nüchtern und vollständig für Screenreader und Suchmaschinen (bei einem Screenshot mit Text den Text wörtlich). Die Unterschrift ordnet ein, kommentiert oder pointiert, im selben Ton wie der Fließtext, gern mit trockenem Humor.
+- **In der Bildunterschrift nur typografische Anführungszeichen** („…“, EN “…”). Ein gerades `"` beendet das Title-Attribut vorzeitig, und GitHub zeigt das Bild nicht an.
 - **Ausnahme Lizenz-Attribution:** Muss unter einem Bild eine Quelle mit Link stehen (etwa CC-BY-Fotos von Wikimedia Commons), kommt die Credit-Zeile als `<small>`-Zeile direkt unter das Bild, weil das Title-Attribut keine Links rendern kann. Die beschreibende Unterschrift bleibt trotzdem im Title.
+
+## Serien
+
+Teile einer Serie dürfen aufeinander verweisen. Jeder Teil bleibt trotzdem allein verständlich: Namen, Begriffe und Voraussetzungen aus anderen Teilen kurz erklären.
 
 ## Zweisprachigkeit
 
