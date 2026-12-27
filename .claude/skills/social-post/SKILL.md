@@ -29,7 +29,7 @@ Das Argument ist entweder eine **Tagesnummer** (`2`, `day 2`) oder ein **Slug** 
    - Captions für Instagram und TikTok, Titelvorschlag (gern zugespitzt, „(Day N/30)" erwünscht) und Beschreibung für YouTube Shorts.
    - Aufs Äußerste verdichten. Emojis nur wie im Playbook. Gefährliche Adressen im Text entschärfen (`[.]`).
 4. **Faktencheck:** Jede Aussage muss in der deutschen Fassung des Artikels stehen. Zahlen, Namen und Zuspitzungen einzeln gegen den Artikeltext abgleichen. Zitate und Zeilennummern gegen die verlinkte Quelle prüfen, zeitabhängige Aussagen („bis heute") gegen den aktuellen Stand, etwa per `gh`. Was nicht gedeckt ist, fliegt raus oder wird entschärft.
-5. **Stil prüfen:** Alle Texte folgen `CLAUDE.md` (duzen, kurze Sätze, keine Gedankenstriche, keine „nicht X, sondern Y"-Antithese, echte Umlaute). Das Video-Skript nutzt Sätze, die Johannes spontan so sagen würde.
+5. **Stil prüfen:** Alle Texte folgen `CLAUDE.md` und dem globalen Skill `lektorat` (duzen, kurze Sätze, keine Gedankenstriche, keine „nicht X, sondern Y"-Antithese, echte Umlaute). Das Video-Skript nutzt Sätze, die Johannes spontan so sagen würde.
 6. **Vorlegen:** Ein kopierfertiger Block pro Element (LinkedIn, X, Bluesky, Bildvorlage, Video-Skript mit Drehplan, Instagram, TikTok, YouTube Shorts), dazu der Link.
 
 7. **Regeln nachziehen:** Nach der Freigabe die Korrekturen durchgehen, die nach einer allgemeinen Regel klangen, und sie Johannes als neue Playbook-Regeln vorschlagen. Nach Zustimmung in `docs/social-media.md` an der passenden Stelle eintragen und direkt auf `main` committen (Details dort unter „Feedback und neue Regeln").

@@ -33,6 +33,11 @@ const repoRootOf = (p) => {
   const i = p.indexOf('/blog/');
   return i > 0 ? p.slice(0, i) : '.';
 };
+// Allgemeine Schreibregeln und Wortlisten kommen aus dem globalen Skill
+// `lektorat`, CLAUDE.md enthält nur die Regeln für die Artikel.
+const SKILL = '~/.claude/skills/lektorat';
+const regeln = (p) =>
+  `SCHREIBRICHTLINIE: ${repoRootOf(p)}/CLAUDE.md\nALLGEMEINE REGELN: ${SKILL}/SKILL.md\nFLOSKEL-LISTE: ${SKILL}/floskeln.md`;
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -82,7 +87,8 @@ const VERDICT_SCHEMA = {
 const SHARED = [
   'Du bist ein sehr gründlicher Lektor und Fact-Checker für Blog-Artikel von Johannes Hoppe (agentic.schule).',
   'Die Artikel erscheinen unter seinem Namen und müssen nach ihm klingen, nicht nach einem Sprachmodell.',
-  'Lies die ZIELDATEI komplett. Lies zusätzlich die Schreibrichtlinie CLAUDE.md (ihr Pfad steht unten bei SCHREIBRICHTLINIE); sie ist der verbindliche Maßstab.',
+  'Lies die ZIELDATEI komplett. Lies zusätzlich die drei Regeldateien, deren Pfade unten bei SCHREIBRICHTLINIE, ALLGEMEINE REGELN und FLOSKEL-LISTE stehen (~ ist das Home-Verzeichnis). Zusammen sind sie der verbindliche Maßstab; bei Widersprüchen gilt die SCHREIBRICHTLINIE.',
+  'Aus ALLGEMEINE REGELN gelten nur die Regeln selbst. Die Abschnitte Ablauf und Bericht ersetzt dieser Auftrag, und dass ein Artikel unter Johannes\' Namen steht, nimmt keine Stelle von der Prüfung aus.',
   'Du änderst NICHTS an der Datei, du berichtest nur strukturiert.',
   'Für jeden Befund: exakte Zeilennummer, WÖRTLICHES Zitat der Stelle, der Mangel in einem Satz, die verletzte Regel, Schweregrad (BLOCKER / SOLLTE / NICE-TO-HAVE) und ein knapper Korrekturvorschlag.',
   'Betrifft ein Befund eine überprüfbare TATSACHENbehauptung, setze isFactual=true und formuliere in claimToVerify präzise die zu prüfende Behauptung.',
@@ -107,7 +113,7 @@ const DIMENSIONS = [
 - Pannen-Erzählungen, die den souveränen Ton brechen: "mir ist das passiert", "das hat mich Ärger gekostet", "erst beim zweiten Mal verstand ich", "meine naive Intuition war ...". Fallen gehören als Wissen präsentiert ("das ist eine Falle: ..."), nicht als erlittene Lektion. Trockene Selbstironie und "ich bevorzuge ..." bleiben erlaubt.
 - Unbelegte Superlative und Zahlen zur Ausschmückung. Zahlen nur, wenn fürs Verständnis nötig UND belegt; sonst qualitativ. Superlative ohne Beleg gehören gehedgt ("in der Regel", "meist", "sehr hoch").
 - Recherche-Eigenlob im Text ("sorgfältig verifiziert", "die spannendste Erkenntnis meiner Recherche").
-- Prüfe zusätzlich gegen die Muster in der Datei unter FLOSKEL-LISTE (Modewörter, Einstiege/Übergänge/Schlüsse, Kontrastfiguren, Bild statt Aussage, Verstärker, Form). KONTEXTREGEL: Ein Wort ist erst dann eine Floskel, wenn es nichts aussagt ("die tatsächliche Zahl" ist Sachinhalt, "das ist tatsächlich wichtig" ist Füllung). Was die Liste unter "Ausdrücklich erlaubt" nennt, ist KEIN Befund.`,
+- Prüfe zusätzlich gegen die Muster in der Datei unter FLOSKEL-LISTE (Modewörter, Einstiege/Übergänge/Schlüsse, Kontrastfiguren, Bild statt Aussage, Verstärker, Form). KONTEXTREGEL: Ein Wort ist erst dann eine Floskel, wenn es nichts aussagt ("die tatsächliche Zahl" ist Sachinhalt, "das ist tatsächlich wichtig" ist Füllung). Was ALLGEMEINE REGELN unter "Erlaubt und gewollt" nennt, ist KEIN Befund.`,
   },
   {
     key: 'fakten',
@@ -162,8 +168,9 @@ Webseiten mit curl -sL -A "Mozilla/5.0"; wenn die Seite blockiert oder JS-gerend
 Erfinde nichts und erfinde keine plausibel klingenden Gegen-Fakten.
 Verdikt: FAKT-FALSCH (Artikel-Aussage nachweislich falsch), FAKT-KORREKT (Artikel-Aussage stimmt, der Befund war ein Fehlalarm) oder FAKT-UNBESTAETIGT (keine Primärquelle auffindbar).
 stands=true nur, wenn die Artikel-Aussage falsch ist ODER stark und unbelegbar. Trage in source die URL und ein wörtliches Zitat der Quelle ein.`;
-  const stylistic = `Das ist ein STIL- oder Kohärenz-Befund. Prüfe an der Schreibrichtlinie (${repoRootOf(file)}/CLAUDE.md) und am Zitat, ob es WIRKLICH ein Verstoß ist und kein Fehlalarm.
-Beachte die erlaubten Ausnahmen: mit <!-- STIL: ... --> markierte Gedankenstriche, der Frontmatter-bio-Block, wörtliche Zitate, sowie geläufige Akronyme (LLM, GPU, VM, CI, MCP), die nicht ausgeschrieben werden müssen.
+  const stylistic = `Das ist ein STIL- oder Kohärenz-Befund. Prüfe an den Regeldateien und am Zitat, ob es WIRKLICH ein Verstoß ist und kein Fehlalarm. Bei Widersprüchen gilt die SCHREIBRICHTLINIE.
+${regeln(file)}
+Beachte die erlaubten Ausnahmen: was ALLGEMEINE REGELN unter "Erlaubt und gewollt" nennt, mit <!-- STIL: ... --> markierte Gedankenstriche, der Frontmatter-bio-Block, wörtliche Zitate, sowie geläufige Akronyme (LLM, GPU, VM, CI, MCP), die nicht ausgeschrieben werden müssen.
 Verdikt: STIL-BESTAETIGT (echter Verstoß, stands=true) oder STIL-VERWORFEN (Fehlalarm, stands=false). Zitiere die konkrete Regel in source.`;
   return head + (fd.isFactual ? factual : stylistic);
 };
@@ -180,7 +187,7 @@ for (const f of files) for (const d of DIMENSIONS) items.push({ f, d });
 const reviewed = await pipeline(
   items,
   (it) =>
-    agent(`${SHARED}\n\nZIELDATEI: ${it.f}\nSCHREIBRICHTLINIE: ${repoRootOf(it.f)}/CLAUDE.md${it.d.key === 'floskeln' ? `\nFLOSKEL-LISTE: ${repoRootOf(it.f)}/docs/ki-floskeln.md` : ''}\n\n${it.d.prompt}`, {
+    agent(`${SHARED}\n\nZIELDATEI: ${it.f}\n${regeln(it.f)}\n\n${it.d.prompt}`, {
       label: `lektorat:${short(it.f)}:${it.d.key}`,
       phase: 'Lektorat',
       schema: FINDINGS_SCHEMA,
@@ -222,7 +229,7 @@ const gaps = await parallel(
     const known =
       kept.filter((k) => k.file === f).map((k) => `- Z.${k.line}: ${k.issue}`).join('\n') || '(noch keine)';
     return agent(
-      `${SHARED}\n\nZIELDATEI: ${f}\nSCHREIBRICHTLINIE: ${repoRootOf(f)}/CLAUDE.md\n\nPrüfdimension: VOLLSTÄNDIGKEITS-KRITIK. Die Dimensionen Floskeln, Fakten, Begriffseinführung, eigenständige Verständlichkeit und Aufbau haben bereits geprüft. Nenne NUR, was sie ÜBERSEHEN haben. Keine Wiederholung bekannter Befunde.\nBereits bekannt:\n${known}`,
+      `${SHARED}\n\nZIELDATEI: ${f}\n${regeln(f)}\n\nPrüfdimension: VOLLSTÄNDIGKEITS-KRITIK. Die Dimensionen Floskeln, Fakten, Begriffseinführung, eigenständige Verständlichkeit und Aufbau haben bereits geprüft. Nenne NUR, was sie ÜBERSEHEN haben. Keine Wiederholung bekannter Befunde.\nBereits bekannt:\n${known}`,
       { label: `kritik:${short(f)}`, phase: 'Synthese', schema: FINDINGS_SCHEMA, model: M },
     )
       .then((r) => ({ file: f, findings: (r && r.findings) || [] }))
