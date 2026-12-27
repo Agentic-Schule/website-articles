@@ -53,11 +53,10 @@ Viele Artikel liegen in zwei Ordnern (`-DE`/`-EN`). Beide Fassungen bleiben stru
 
 ## Lektorat (vor jedem Merge)
 
-Jeder Artikel läuft vor dem Merge durch den Workflow `artikel-lektorat` (`.claude/workflows/artikel-lektorat.js`). Er prüft gegen diese Schreibrichtlinie und den Skill `lektorat` in fünf Dimensionen (Floskeln und Ton, Fakten an Primärquellen, Begriffe, Leser-Perspektive, eigenständige Verständlichkeit), sichert jeden Befund adversarial ab und fasst die Befunde je Artikel zusammen. Aufruf mit absoluten Pfaden, damit er auch Artikel in einem Worktree findet:
+Jeder Artikel wird vor dem Merge gegen diese Schreibrichtlinie und die gemeinsamen Regeln geprüft. Dafür gibt es global einen Skill und einen Workflow, je nach Umfang:
 
-```
-Workflow({ name: 'artikel-lektorat', args: ['/absoluter/pfad/blog/<ordner>-DE/README.md'] })
-```
+- **Skill `lektorat`** ist der Normalfall. Er darf jederzeit ohne Rückfrage laufen.
+- **Workflow `lektorat-workflow`** ist für große Aufträge mit viel Text oder vielen Tatsachen. Er startet viele Agenten und kostet entsprechend, deshalb **vor jedem Start Johannes fragen**. Sagt er nein, reicht der Skill. Aufruf: `Workflow({ name: 'lektorat-workflow', args: ['/absoluter/pfad/blog/<ordner>-DE/README.md'] })`. Für einen neuen Artikel ist er wegen des Faktenchecks meist die richtige Wahl, also aktiv vorschlagen.
 
 In der Regel wird die DE-Fassung geprüft, die EN-Fassung zieht die Befunde strukturgleich nach. Faktenbefunde werden vor dem Einarbeiten selbst an der Primärquelle nachgeprüft.
 
